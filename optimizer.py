@@ -2435,72 +2435,6 @@ def build_commercial_ui(chem_df):
 
 
 # ============================================================================
-# 16. MAIN EXECUTION — UPLOAD → EDIT INPUTS → OPEN OPTIMIZER → RUN
-# ============================================================================
-print("=" * 100)
-print("🚀 SINTER BURDEN OPTIMIZER v31.9 — EDITABLE INPUT / UI AVAILABILITY WORKFLOW")
-print("=" * 100)
-print("UPLOAD MASTER → EDIT CHEMISTRY / STOCK / PRICE / AVAILABILITY → APPLY INPUTS")
-print("→ OPEN OPTIMIZER → RUN OPTIMIZER → MANUAL BURDEN CONTROL")
-print("⛔ Uploading the Excel never runs the optimizer.")
-
-targets = {
-    "Fe_min": 54.0, "SiO2_max": 5.8, "Al2O3_max": 4.5, "Al2O3_SiO2_max": 0.98,
-    "Basicity_min": 1.9, "Basicity_max": 2.0, "MgO_min": 2.2, "MgO_max": 2.4,
-    "CaO_min": 10.5, "CaO_max": 11.5,
-}
-
-upload_box = widgets.Output()
-ui_container = widgets.VBox(layout=widgets.Layout(width="100%"))
-state = {"df": None}
-
-upload_btn = widgets.Button(
-    description="📂 UPLOAD CHEMISTRY MASTER",
-    button_style="info",
-    layout=widgets.Layout(width="250px", height="40px")
-)
-
-def open_optimizer_from_inputs(df):
-    state["df"] = df
-    print("\n" + "=" * 100)
-    print("✅ INPUTS ACCEPTED.")
-    print("⛔ Optimizer has NOT run yet.")
-    print("👇 Optimizer controls are shown below. Click RUN OPTIMIZER when ready.")
-    print("=" * 100)
-    build_commercial_ui(df)
-
-def on_upload(_):
-    with upload_box:
-        clear_output(wait=True)
-        print("📂 Select your chemistry master Excel.")
-        uploaded = files.upload()
-
-        try:
-            df = load_master_chemistry_excel(uploaded)
-            state["df"] = df
-
-            print(f"\n✅ Chemistry master loaded: {len(df)} materials.")
-            print("➡️ The editable input interface is now shown immediately.")
-            print("➡️ Excel Availability, if present, is ignored.")
-            print("➡️ Use the UI toggles to decide availability.")
-            print("⛔ Optimizer has NOT run.")
-
-            editor_widget = build_input_editor(df, open_optimizer_from_inputs)
-            # IMPORTANT: put the actual widget in a normal VBox, not inside an Output widget.
-            # Colab can suppress nested ipywidgets rendered inside Output callbacks.
-            ui_container.children = (editor_widget,)
-
-        except Exception as e:
-            state["df"] = None
-            print(f"❌ Master load error: {e}")
-
-upload_btn.on_click(on_upload)
-
-display(widgets.VBox([widgets.HBox([upload_btn]), upload_box, ui_container],
-                     layout=widgets.Layout(width="100%")))
-
-
-# ============================================================================
 # STREAMLIT DASHBOARD ANALYSIS HELPERS
 # ============================================================================
 
@@ -2531,9 +2465,7 @@ def quality_table(achieved, targets=None):
         ("MgO", achieved.get("MgO"), f"{targets['MgO_min']:.2f}–{targets['MgO_max']:.2f}", checks.get("MgO", False)),
         ("CaO", achieved.get("CaO"), f"{targets['CaO_min']:.2f}–{targets['CaO_max']:.2f}", checks.get("CaO", False)),
     ]
-    return pd.DataFrame(
-        [{"KPI": k, "Achieved": v, "Target": t, "Status": "OK" if ok else "OUT"} for k,v,t,ok in rows]
-    )
+    return pd.DataFrame([{"KPI": k, "Achieved": v, "Target": t, "Status": "OK" if ok else "OUT"} for k,v,t,ok in rows])
 
 
 def what_if_analysis(df, targets=None):
