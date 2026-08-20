@@ -67,6 +67,21 @@ FE_LOWER = FE_TARGET - FE_TOLERANCE
 FE_UPPER = FE_TARGET + FE_TOLERANCE
 FE_CENTER_WEIGHT = 2.0
 
+# Dashboard quality targets — single source of truth for app.py.
+# These match the v31.9 plant limits used by the optimizer.
+TARGETS = {
+    "SiO2_max": 5.80,
+    "Al2O3_max": 4.50,
+    "Al2O3_SiO2_max": 0.98,
+    "Basicity_min": 1.90,
+    "Basicity_max": 2.00,
+    "MgO_min": 2.20,
+    "MgO_max": 2.40,
+    "CaO_min": 10.50,
+    "CaO_max": 11.50,
+}
+
+
 # --- QUALITY DEVIATION WEIGHTS (diagnostic only) ---
 DEVIATION_WEIGHTS = {
     "Fe": 5.0, "Basicity": 6.0, "CaO": 5.0, "MgO": 4.0,
